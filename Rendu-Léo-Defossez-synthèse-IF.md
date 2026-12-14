@@ -2,7 +2,7 @@
 
 **Auteur :** Léo Defossez
 
-Ce document résume et compare cinq stacks backend : **Ruby on Rails**, **NestJS**, **Elixir / Phoenix**, **Go / Gin** et **Python / Django**. L'objectif est de voir comment chacune aborde l'architecture d'un projet, l'accès aux données, les performances et le déploiement, pour mieux identifier dans quels cas les utiliser.
+Ce document résume et compare cinq stacks backend : **Ruby on Rails**, **NestJS**, **Elixir / Phoenix**, **Go / Gin** et **Python / Django**. L'objectif est de voir comment chacune aborde l'architecture d'un projet, l'accès aux données, les performances, le déploiement et l'arrivée de l'IA générative, pour mieux identifier dans quels cas les utiliser.
 
 ## 1. Tableau récapitulatif
 
@@ -87,6 +87,27 @@ Côté recrutement, **NestJS** et **Python / Django** ont une longueur d'avance 
 | **Interface interactive sans framework JS lourd** | **Elixir / Phoenix** (LiveView) ou **Ruby on Rails** (Hotwire) | L'état reste géré côté serveur ; LiveView est particulièrement fluide sur les flux continus. |
 | **Budget serveur serré / Maîtrise des ressources** | **Go / Gin** ou **Elixir / Phoenix** | Très faible empreinte mémoire et binaire léger en Go ; exploitation native du multi-cœur et de la concurrence en Elixir. |
 
-## 5. Conclusion
+## 5. Impact de l'IA générative : pérennité, utilisation et maintenance
+- **L'effet du volume de données :** plus un langage et un framework sont répandus sur les dépôts publics, mieux les modèles les connaissent. Cela renforce les écosystèmes déjà dominants et pénalise les technologies plus confidentielles.
+- **La baisse du coût de lacement :** l'IA génère en quelques secondes des fichiers répétitifs (DTOs, contrôleurs, schémas, tests), ce qui réduit l'avantage historique des frameworks pensés uniquement pour "écrire moins de code au démarrage".
+- **Le besoin de garde-fous pour la maintenance :** comme on produit du code plus vite avec l'IA, le typage statique, un compilateur strict et une architecture explicite deviennent des atouts majeurs pour repérer immédiatement les erreurs ou hallucinations générées.
 
-Il n'y a pas une technologie à mettre systématiquement devant les autres. Chacune a ses points forts et ses compromis, que ce soit sur la vitesse de développement, l'encadrement du code, la montée en charge ou le temps réel. Le choix se fait donc au cas par cas selon le contexte du projet, les contraintes techniques et ce que l'équipe maîtrise déjà, comme résumé dans la matrice de décision ci-dessus.
+| Framework | Pérennité avec l'IA | Simplicité d'utilisation (avec IA) | Simplicité de maintenance (avec IA) |
+| :--- | :--- | :--- | :--- |
+| **Ruby on Rails** | **En recul progressif** (ne disparaîtra pas vite, mais perd son principal avantage) | **Bonne** sur le CRUD classique, mais risques de réponses datées | **Moyenne à délicate** (typage dynamique + magie implicite) |
+| **NestJS** | **Très forte** (écosystème TS/Node massivement présent dans les LLM) | **Très bonne** (l'IA gomme la lourdeur du boilerplate initial) | **Très bonne** (architecture imposée + typage TypeScript strict) |
+| **Elixir / Phoenix** | **Fragilisée sur les nouveaux projets** (reste solide sur sa niche temps réel) | **Moyenne** (corpus plus petit, plus d'hallucinations et confusions de versions) | **Moyenne** (code propre par nature, mais relecture humaine experte indispensable) |
+| **Go / Gin** | **Très forte** (langage simple, stable et pilier du cloud) | **Très bonne** (syntaxe sobre, peu d'ambiguïtés, code prévisible) | **Très bonne** (compilateur strict, code explicite ; juste cadrer l'architecture) |
+| **Python / Django** | **Très forte** (langage natif de l'IA et corpus immense) | **Très bonne** (très bien maîtrisé par les LLM, prototypage immédiat) | **Bonne** si encadrée (structure explicite, mais typage dynamique à sécuriser par tests/types) |
+
+### Analyse par framework
+
+- **NestJS (gagnant net avec l'IA) :** NestJS profite directement de l'IA générative. Son principal défaut de devoir créer beaucoup de fichiers pour une fonctionnalité simple disparaît presque entièrement quand une IA génère le module, le contrôleur, le service et les DTOs en une fois. En maintenance, c'est l'un des cadres les plus sûrs pour collaborer avec une IA, l'architecture est rigide et TypeScript bloque à la compilation une grande partie des erreurs générées. Le framework a donc toutes les chances de continuer à croître.
+- **Python / Django (pérennité assurée, vigilance en maintenance) :** Python étant le langage central de l'écosystème IA et l'un des plus représentés dans les données d'entraînement, Django reste très simple à utiliser avec une IA. La structure MVT explicite aide l'IA à naviguer dans le projet sans se perdre. En revanche, pour la maintenance sur le long terme, le typage dynamique de Python laisse passer plus facilement des bugs subtils introduits par l'IA, il faut compenser avec des annotations de types (`mypy` / `pyright`) et une bonne suite de tests. Django ne risque pas de mourir, porté par la place centrale de Python.
+- **Go / Gin (très adapté à l'IA sur la durée) :** Go a été conçu pour être simple, stable et explicite, ce qui en fait un excellent langage pour la génération de code. Il y a peu de façons différentes d'écrire la même chose, donc les IA produisent un code fiable, lisible et rarement obsolète. En maintenance, le compilateur strict et le retour explicite des erreurs attrapent vite les oublis de l'IA. Le seul point d'attention avec Gin est l'absence d'architecture imposée : sans consignes claires, l'IA peut disperser la logique métier. Avec des conventions d'équipe documentées, le duo Go / Gin est l'un des plus durables et faciles à maintenir.
+- **Ruby on Rails (survie par l'existant, mais avantage érodé) :** Rails ne va pas mourir brutalement vu le nombre d'applications déjà en production, mais l'IA générative affaiblit son argument principal. Là où Rails gagnait grâce à sa vitesse de prototypage, un développeur assisté par IA démarre désormais presque aussi vite en TypeScript ou en Go. Côté utilisation, les IA connaissent bien Rails mais mélangent parfois d'anciennes pratiques avec les versions récentes (Hotwire/Turbo). En maintenance, le typage dynamique combiné à la "magie" implicite (callbacks Active Record, métaprogrammation) complique le travail de l'IA, qui peut introduire des effets de bord difficiles à voir sans tests solides.
+- **Elixir / Phoenix (niche technique qui résiste, mais peu aidée par l'IA) :** C'est le framework le plus exposé à l'effet "biais de popularité" des IA. Comme le volume de code Elixir public est bien plus faible que celui de Python ou TypeScript, les IA hallucinent davantage, confondent des versions de LiveView ou proposent des patterns peu idiomatiques. L'IA aide tout de même à comprendre les bases fonctionnelles au début, mais elle ne remplace pas un développeur expérimenté pour maintenir le projet (notamment autour d'OTP et de la concurrence). Phoenix ne devrait pas disparaître grâce à ses qualités techniques uniques en temps réel, mais l'IA risque d'accentuer son statut de technologie de niche.
+
+## 6. Conclusion
+
+Il n'y a pas une technologie à mettre systématiquement devant les autres. Chacune a ses points forts et ses compromis, que ce soit sur la vitesse de développement, l'encadrement du code, la montée en charge, le temps réel ou la facilité de travail avec l'IA générative. Le choix se fait donc au cas par cas selon le contexte du projet, les contraintes techniques et ce que l'équipe maîtrise déjà, comme résumé dans la matrice de décision ci-dessus.
